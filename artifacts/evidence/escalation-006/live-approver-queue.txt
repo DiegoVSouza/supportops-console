@@ -1,0 +1,27 @@
+signed_in=approver-a · tenant-a
+approvals_list_http=200
+pending_before=22 reviewed=22
+{"approval":"127e989b-fe6f-4738-b577-fe448362ae87","ticket":"e1325582-ded8-4604-b9a4-127b2ee634e7","cents":2500,"decision_http":409,"detail":"job authorization lease expired; resubmit with fresh authorization"}
+{"approval":"3042b91c-e29c-451b-83a9-6844997880b2","ticket":"e1325582-ded8-4604-b9a4-127b2ee634e7","cents":2500,"decision_http":409,"detail":"job authorization lease expired; resubmit with fresh authorization"}
+{"approval":"a666f553-6f02-4ef1-a1e4-8476e9ef5f98","ticket":"d3c92257-eab7-4074-a180-6e52205cbffd","cents":1500,"decision_http":409,"detail":"job authorization lease expired; resubmit with fresh authorization"}
+{"approval":"84cbf225-8125-426a-9365-802b30d14354","ticket":"d3c92257-eab7-4074-a180-6e52205cbffd","cents":2500,"decision_http":409,"detail":"job authorization lease expired; resubmit with fresh authorization"}
+{"approval":"76f3f351-77d0-4b22-8997-557abb0e9f55","ticket":"d3c92257-eab7-4074-a180-6e52205cbffd","cents":2500,"decision_http":409,"detail":"job authorization lease expired; resubmit with fresh authorization"}
+{"approval":"c7c34800-8dc7-422b-a938-311f52cdc680","ticket":"77c5e05c-12f1-43b8-a7af-b366c4f2e7f5","cents":2500,"decision_http":409,"detail":"job authorization lease expired; resubmit with fresh authorization"}
+{"approval":"7a8c2bf0-7b71-49a9-becf-085667c21d0e","ticket":"77c5e05c-12f1-43b8-a7af-b366c4f2e7f5","cents":2500,"decision_http":409,"detail":"job authorization lease expired; resubmit with fresh authorization"}
+{"approval":"78e020c7-dab9-4954-9f8a-2a0cd23cfe7a","ticket":"6501bd76-e5ec-4be1-82ea-dd7a5b9c81df","cents":2500,"decision_http":409,"detail":"job authorization lease expired; resubmit with fresh authorization"}
+{"approval":"b8ddcf61-5f05-4e23-99e1-d6f0b79ad8e7","ticket":"6501bd76-e5ec-4be1-82ea-dd7a5b9c81df","cents":2500,"decision_http":409,"detail":"job authorization lease expired; resubmit with fresh authorization"}
+{"approval":"d25960f5-1925-4e08-bc56-127af17e728c","ticket":"bbc17aa2-3253-4b06-a42d-4e3aae5d1ecf","cents":2500,"decision_http":409,"detail":"job authorization lease expired; resubmit with fresh authorization"}
+{"approval":"4a81ac70-28ab-4534-bc37-7fe820039114","ticket":"bbc17aa2-3253-4b06-a42d-4e3aae5d1ecf","cents":2500,"decision_http":409,"detail":"job authorization lease expired; resubmit with fresh authorization"}
+{"approval":"ed754329-5441-4eaa-bdeb-a7b83c81f453","ticket":"9c92d12f-e131-4eec-b2f7-1fd64aeb1cac","cents":2500,"decision_http":409,"detail":"job authorization lease expired; resubmit with fresh authorization"}
+{"approval":"f2119028-7191-46a8-81a7-79a658cd4917","ticket":"9c92d12f-e131-4eec-b2f7-1fd64aeb1cac","cents":2500,"decision_http":409,"detail":"job authorization lease expired; resubmit with fresh authorization"}
+{"approval":"edf76fb7-4af9-4905-accf-997b6ef5004d","ticket":"3aae395b-93a3-4c22-9036-f4f3f582ebc9","cents":2500,"decision_http":409,"detail":"job authorization lease expired; resubmit with fresh authorization"}
+{"approval":"c2098338-0fb7-4cfc-b8c0-2efb1410a3cd","ticket":"3aae395b-93a3-4c22-9036-f4f3f582ebc9","cents":2500,"decision_http":409,"detail":"job authorization lease expired; resubmit with fresh authorization"}
+{"approval":"98d49ba2-bd38-4462-87cb-cc97e7f99ec3","ticket":"6c326b62-6ee7-4333-9a61-02b7592746c6","cents":2500,"decision_http":409,"detail":"job authorization lease expired; resubmit with fresh authorization"}
+{"approval":"d821ae62-4e98-4c33-87db-87c6a5920d78","ticket":"6c326b62-6ee7-4333-9a61-02b7592746c6","cents":2500,"decision_http":409,"detail":"job authorization lease expired; resubmit with fresh authorization"}
+{"approval":"fa037197-8ede-4489-a96f-ac21682b5062","ticket":"164b23af-9e1b-48bf-ac33-121d1598194a","cents":2500,"decision_http":409,"detail":"job authorization lease expired; resubmit with fresh authorization"}
+{"approval":"c39d8470-e848-4aa7-9208-3b5a8db0a830","ticket":"ef24d3ec-a291-40db-bd42-2ff9e5b1a7bd","cents":2500,"decision_http":409,"detail":"job authorization lease expired; resubmit with fresh authorization"}
+{"approval":"5eed8c16-48c3-4616-8d89-e8bbbb86784e","ticket":"c50f212e-572b-43ed-935a-9886fa686f68","cents":2500,"decision_http":409,"detail":"job authorization lease expired; resubmit with fresh authorization"}
+{"approval":"7aa8843c-6f5d-4de0-a8b5-ea5dd5f82128","ticket":"ca86b774-b40a-47c0-944e-24cf55dcca9c","cents":1500,"decision_http":409,"detail":"job authorization lease expired; resubmit with fresh authorization"}
+{"approval":"29e2f3eb-a414-49c8-b10e-1a4757dd0334","ticket":"ff495c61-dd1a-427a-a1af-1de12a8d49e1","cents":2500,"decision_http":409,"detail":"job authorization lease expired; resubmit with fresh authorization"}
+verified_approved=22/22 pending_total=0
+console_empty_state=visible

@@ -1,0 +1,9 @@
+signed_in=approver-a · tenant-a
+signed_in=agent-a · tenant-a
+{"ticket_create_http":201,"ticket":"9fe3ca0d-9fef-47cd-80fa-1de4eccb977f"}
+{"refund_request_http":202,"approval":"5c67357e-5320-4017-889c-8ec1215afdd8","task":"9a8ba8b0-8ebb-45b6-9c47-d13fe7ee7dde","state":"pending"}
+task_before=needs_approval http=200
+{"approval":"5c67357e-5320-4017-889c-8ec1215afdd8","ticket":"9fe3ca0d-9fef-47cd-80fa-1de4eccb977f","cents":1500,"decision_http":200,"state":"approved"}
+verified_approved=1/1 pending_total=0
+{"task_http":200,"task":"9a8ba8b0-8ebb-45b6-9c47-d13fe7ee7dde","task_status":"succeeded","approval_state":"approved","refund_cents":1500,"model_steps":0}
+requester_console_simulated_refund=visible
