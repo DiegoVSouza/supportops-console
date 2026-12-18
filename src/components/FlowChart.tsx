@@ -11,8 +11,8 @@ const WORD: Record<StageState, string> = {
 const GLYPH: Record<StageState, string> = { idle: "○", active: "●", done: "✓", skipped: "–", failed: "✕", unknown: "?" };
 
 /** The path of the ticket, one box per stage, with the earlier project that does it. Reads only the run it is given. */
-export function FlowChart({ run }: { run: RunView }) {
-  const views = viewRun(run);
+export function FlowChart({ run, guided = false }: { run: RunView; guided?: boolean }) {
+  const views = viewRun(run, guided);
   const used = usedProjects(views);
   return (
     <section className="flowchart" aria-label="O que acontece com o ticket">

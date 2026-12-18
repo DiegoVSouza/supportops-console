@@ -3,10 +3,19 @@ import { Button, DataTable, EmptyState, Toast } from "../ui";
 import { describeError, formatCents, type Api, type Approval } from "../api/client";
 import { ErrorNote, Loading } from "../components/Feedback";
 import { PageTitle } from "../components/Layout";
+import { GuidedApprovals } from "./GuidedApprovals";
 
 type Decision = "approved" | "rejected";
 
-export function ApprovalsPage({ api, canApprove }: { api: Api; canApprove: boolean }) {
+export function ApprovalsPage({ api, canApprove, guided = false, ticketId, approvalId }: {
+  api: Api; canApprove: boolean; guided?: boolean; ticketId?: string; approvalId?: string;
+}) {
+  if (!canApprove) return <><PageTitle>Aprovações</PageTitle><ErrorNote message="Seu perfil não permite decidir aprovações." /></>;
+  if (guided) return <GuidedApprovals api={api} ticketId={ticketId} approvalId={approvalId} />;
+  return <ApprovalQueue api={api} />;
+}
+
+function ApprovalQueue({ api }: { api: Api }) {
   const [approvals, setApprovals] = useState<Approval[] | null>(null);
   const [error, setError] = useState("");
   const [toast, setToast] = useState("");
@@ -19,9 +28,7 @@ export function ApprovalsPage({ api, canApprove }: { api: Api; canApprove: boole
     else setError(describeError(response.status, failure));
   }, [api]);
 
-  useEffect(() => {
-    if (canApprove) void load();
-  }, [canApprove, load]);
+  useEffect(() => void load(), [load]);
 
   async function decide(id: string, decision: Decision) {
     setError("");
@@ -35,7 +42,6 @@ export function ApprovalsPage({ api, canApprove }: { api: Api; canApprove: boole
     await load();
   }
 
-  if (!canApprove) return <><PageTitle>Aprovações</PageTitle><ErrorNote message="Seu perfil não permite decidir aprovações." /></>;
   return (
     <>
       <PageTitle>Aprovações</PageTitle>

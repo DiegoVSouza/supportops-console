@@ -5,7 +5,7 @@ import { ErrorNote, Loading, Seal } from "../components/Feedback";
 import { PageTitle } from "../components/Layout";
 import { DemoRunner } from "./DemoRunner";
 
-export function TicketsPage({ api, canWrite, tenant = "" }: { api: Api; canWrite: boolean; tenant?: string }) {
+export function TicketsPage({ api, canWrite, tenant = "", guided = false }: { api: Api; canWrite: boolean; tenant?: string; guided?: boolean }) {
   const [tickets, setTickets] = useState<Ticket[] | null>(null);
   const [error, setError] = useState("");
 
@@ -18,37 +18,43 @@ export function TicketsPage({ api, canWrite, tenant = "" }: { api: Api; canWrite
   useEffect(() => void load(), [load]);
 
   const newest = tickets ? [...tickets].reverse() : [];
+  const history = (
+    <>
+      {tickets === null && !error && <Loading />}
+      {tickets?.length === 0 && <EmptyState numeral="00" text={guided ? "Nenhum ticket por aqui. Comece analisando um caso." : "Nenhum ticket neste tenant ainda."} />}
+      {newest.length > 0 && (
+        <DataTable<Ticket>
+          caption="Tickets, do mais recente ao mais antigo"
+          rowKey={(ticket) => ticket.id ?? ticket.subject}
+          rows={newest}
+          columns={[
+            { key: "subject", label: "Assunto", render: (ticket) => <a href={`#/tickets/${encodeURIComponent(ticket.id ?? "")}`}>{ticket.subject}</a> },
+            { key: "customer", label: "Cliente", render: (ticket) => ticket.customer_id },
+            { key: "status", label: "Status", render: (ticket) => <Seal status={ticket.status ?? "open"} /> },
+            { key: "created", label: "Aberto em", render: (ticket) => new Date(ticket.created_at ?? "").toLocaleString("pt-BR") },
+          ]}
+        />
+      )}
+    </>
+  );
   return (
     <>
-      <PageTitle>Tickets</PageTitle>
-      {error && <ErrorNote message={error} />}
-      {canWrite && <DemoRunner api={api} tenant={tenant} onCreated={load} />}
+      <PageTitle>{guided ? "Atendimento" : "Tickets"}</PageTitle>
+      {canWrite && <DemoRunner api={api} tenant={tenant} onCreated={load} guided={guided} />}
       {canWrite && (
         <details className="own-ticket">
-          <summary>Criar um ticket com meus próprios dados</summary>
+          <summary>{guided ? "Criar um caso fictício" : "Criar um ticket com meus próprios dados"}</summary>
+          {guided && <p className="muted">Os casos da demo são compartilhados. Use somente dados fictícios.</p>}
           <NewTicket api={api} onCreated={load} />
         </details>
       )}
-      <div>
-        <h2 className="sub">Tickets deste tenant</h2>
-        <div>
-          {tickets === null && !error && <Loading />}
-          {tickets?.length === 0 && <EmptyState numeral="00" text="Nenhum ticket neste tenant ainda." />}
-          {newest.length > 0 && (
-            <DataTable<Ticket>
-              caption="Tickets, do mais recente ao mais antigo"
-              rowKey={(ticket) => ticket.id ?? ticket.subject}
-              rows={newest}
-              columns={[
-                { key: "subject", label: "Assunto", render: (ticket) => <a href={`#/tickets/${encodeURIComponent(ticket.id ?? "")}`}>{ticket.subject}</a> },
-                { key: "customer", label: "Cliente", render: (ticket) => ticket.customer_id },
-                { key: "status", label: "Status", render: (ticket) => <Seal status={ticket.status ?? "open"} /> },
-                { key: "created", label: "Aberto em", render: (ticket) => new Date(ticket.created_at ?? "").toLocaleString("pt-BR") },
-              ]}
-            />
-          )}
-        </div>
-      </div>
+      {guided ? (
+        <details className="own-ticket">
+          <summary>Histórico da demo</summary>
+          {error && <ErrorNote message={error} />}
+          {history}
+        </details>
+      ) : <section><h2 className="sub">Tickets deste tenant</h2>{error && <ErrorNote message={error} />}{history}</section>}
     </>
   );
 }

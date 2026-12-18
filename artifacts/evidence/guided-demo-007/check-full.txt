@@ -1,0 +1,125 @@
+contract: PASS (P05 0.4.5)
+
+ RUN  v5.0.5 C:/estudo/Golpe/lab/projects/p06
+
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+
+ Test Files  11 passed (11)
+      Tests  48 passed (48)
+   Start at  19:34:28
+   Duration  6.65s (environment 70%, tests 13%, setup 12%, import 4%, transform 1%, worker 1%)
+
+lint: exit 0
+typecheck: exit 0
+contract:check: exit 0
+test: exit 0
+check-fast: OK
+vite v8.3.5 building client environment for production...
+transforming...
+✓ 35 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.59 kB │ gzip:   0.35 kB
+dist/assets/index-BzHRHJ7G.css    8.73 kB │ gzip:   2.46 kB
+dist/assets/index-CR9iUNc1.js   337.25 kB │ gzip: 100.92 kB
+
+✓ built in 146ms
+budget: PASS (97.6 KB gzip of 120 KB)
+[WebServer] (node:32160) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:7732) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:28088) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 9 tests using 1 worker
+
+(node:33396) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 e2e-offline\screens.spec.ts:50:3 › signed-out screen passes axe with contrast at 1000px (961ms)
+  ✓  2 e2e-offline\screens.spec.ts:58:3 › console screens pass axe with contrast at 1000px and call the API cross-origin with the bearer token (2.2s)
+  ✓  3 e2e-offline\screens.spec.ts:50:3 › signed-out screen passes axe with contrast at 360px (739ms)
+  ✓  4 e2e-offline\screens.spec.ts:58:3 › console screens pass axe with contrast at 360px and call the API cross-origin with the bearer token (1.7s)
+  ✓  5 e2e-offline\screens.spec.ts:82:3 › guided demo uses one session from analysis to simulated refund at 1000px (2.6s)
+  ✓  6 e2e-offline\screens.spec.ts:82:3 › guided demo uses one session from analysis to simulated refund at 360px (2.3s)
+  ✓  7 e2e-offline\screens.spec.ts:151:1 › a cold API shows the wake notice with elapsed time instead of an endless spinner (4.6s)
+  ✓  8 e2e-offline\screens.spec.ts:164:1 › reduced motion keeps every screen readable (250ms)
+  ✓  9 e2e-offline\screens.spec.ts:172:1 › squint screenshots for the owner (DS-006, human review pending) (620ms)
+
+  9 passed (22.7s)
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 783B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/node:24-alpine@sha256:8a32c8cf649a49915a66e81e7a609223c708d0adabf288ee3f4077d765542f85
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/nginxinc/nginx-unprivileged:1.29-alpine@sha256:0c79d56aee561a1d81c63f00eee5fb5fe29279560cdc55e91425133104c7fbe6
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 105B done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 DONE 0.0s
+
+#6 [build 1/7] FROM docker.io/library/node:24-alpine@sha256:8a32c8cf649a49915a66e81e7a609223c708d0adabf288ee3f4077d765542f85
+#6 resolve docker.io/library/node:24-alpine@sha256:8a32c8cf649a49915a66e81e7a609223c708d0adabf288ee3f4077d765542f85 0.0s done
+#6 DONE 0.0s
+
+#7 [stage-1 1/4] FROM docker.io/nginxinc/nginx-unprivileged:1.29-alpine@sha256:0c79d56aee561a1d81c63f00eee5fb5fe29279560cdc55e91425133104c7fbe6
+#7 resolve docker.io/nginxinc/nginx-unprivileged:1.29-alpine@sha256:0c79d56aee561a1d81c63f00eee5fb5fe29279560cdc55e91425133104c7fbe6 0.0s done
+#7 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 1.73kB done
+#5 DONE 0.0s
+
+#8 [stage-1 2/4] COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
+#8 CACHED
+
+#9 [build 3/7] COPY package.json package-lock.json ./
+#9 CACHED
+
+#10 [build 6/7] COPY src ./src
+#10 CACHED
+
+#11 [build 5/7] COPY index.html tsconfig.json vite.config.ts ./
+#11 CACHED
+
+#12 [stage-1 3/4] COPY nginx/config.json.template /etc/nginx/templates/config.json.template
+#12 CACHED
+
+#13 [build 2/7] WORKDIR /app
+#13 CACHED
+
+#14 [build 4/7] RUN npm ci --ignore-scripts
+#14 CACHED
+
+#15 [build 7/7] RUN npx vite build
+#15 CACHED
+
+#16 [stage-1 4/4] COPY --from=build /app/dist /usr/share/nginx/html
+#16 CACHED
+
+#17 exporting to image
+#17 exporting layers done
+#17 exporting manifest sha256:f6bbcb0599c1990527c9ca4fe016654c38016fbbb52e8013975643e40a15ad86 0.0s done
+#17 exporting config sha256:9c5190719f2e56e93ce06724fc3d895dceae5c60711c6916298fcbd4c75221cf 0.0s done
+#17 exporting attestation manifest sha256:0a86d09ac02375778c9005dc5d20162927d3d573305357735b58eb7de61846bc
+#17 exporting attestation manifest sha256:0a86d09ac02375778c9005dc5d20162927d3d573305357735b58eb7de61846bc 0.0s done
+#17 exporting manifest list sha256:b78ee111ae43fff2594cd3d098eeafade74ab99e3374ecbc2dc921860cb25892 0.0s done
+#17 naming to docker.io/library/supportops-console:check done
+#17 unpacking to docker.io/library/supportops-console:check 0.0s done
+#17 DONE 0.2s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/oryws3lkmaqzc5firw7u9vvug
+fast: exit 0
+build: exit 0
+budget: exit 0
+e2e-offline: exit 0
+image: exit 0
+check-full: PASS. Offline browser e2e with axe contrast ran above; the real-stack e2e needs the root stack: python scripts/e2e.py.

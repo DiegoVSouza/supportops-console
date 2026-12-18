@@ -53,4 +53,19 @@ describe("ApprovalsPage", () => {
     expect(screen.getByRole("alert").textContent).toContain("não permite");
     expect(requests).toHaveLength(0);
   });
+
+  it("shows an expired authorization as an interrupted demo rather than a refund", async () => {
+    const { api } = fakeApi((request) => {
+      if (request.method === "POST") return json({ detail: "job authorization lease expired" }, 409);
+      if (request.url.endsWith("/tickets/t-1")) return json({ id: "t-1", subject: "Cobrança duplicada" });
+      return json([APPROVAL]);
+    });
+    render(<ApprovalsPage api={api} canApprove guided ticketId="t-1" approvalId="a-1" />);
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("button", { name: "Aprovar reembolso" }));
+    await user.click(screen.getByRole("button", { name: "Confirmar aprovação" }));
+    expect(await screen.findByRole("heading", { name: "Prazo do pedido expirado" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Ver resultado do caso" }).getAttribute("href")).toBe("#/tickets/t-1");
+    expect(screen.queryByText("Aprovação registrada")).toBeNull();
+  });
 });

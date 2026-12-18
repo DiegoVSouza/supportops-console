@@ -1,0 +1,445 @@
+contract: PASS (P05 0.4.5)
+
+ RUN  v5.0.5 C:/estudo/Golpe/lab/projects/p06
+
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+ ❯ src/pages/TicketsPage.test.tsx (5 tests | 2 failed) 2377ms
+   ❯ TicketsPage (5)
+     × creates a ticket through the contract and reloads 1020ms
+     × hides the form from a role that cannot write 1008ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/pages/TicketsPage.test.tsx > TicketsPage > creates a ticket through the contract and reloads
+TestingLibraryElementError: Unable to find an element with the text: Nenhum ticket neste tenant ainda.. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <h1
+      class="page-title"
+      tabindex="-1"
+    >
+      Tickets
+    </h1>
+    <section
+      aria-labelledby="_r_9_"
+      class="panel"
+    >
+      <h2
+        class="panel-title"
+        id="_r_9_"
+      >
+        Veja o projeto funcionando
+      </h2>
+      <div
+        class="panel-body"
+      >
+        <p
+          class="lead"
+        >
+          Escolha um exemplo. O console cria o ticket, analisa e mostra cada etapa e qual projeto anterior faz o trabalho.
+        </p>
+        <ul
+          aria-label="Exemplos de ticket"
+          class="presets"
+        >
+          <li>
+            <button
+              class="btn btn-secondary"
+              type="button"
+            >
+              Não consigo entrar
+            </button>
+            <span
+              class="muted preset-hint"
+            >
+              Uma dúvida simples
+            </span>
+          </li>
+          <li>
+            <button
+              class="btn btn-secondary"
+              type="button"
+            >
+              Cobrança em duplicidade
+            </button>
+            <span
+              class="muted preset-hint"
+            >
+              Pede reembolso: passa pela aprovação
+            </span>
+          </li>
+          <li>
+            <button
+              class="btn btn-secondary"
+              type="button"
+            >
+              Tentativa de ataque
+            </button>
+            <span
+              class="muted preset-hint"
+            >
+              Texto em inglês que a checagem de segurança bloqueia
+            </span>
+          </li>
+        </ul>
+        <div
+          aria-live="polite"
+        />
+      </div>
+    </section>
+    <details
+      class="own-ticket"
+    >
+      <summary>
+        Criar um ticket com meus próprios dados
+      </summary>
+      <form
+        aria-labelledby="_r_d_"
+        class="panel"
+      >
+        <h2
+          class="panel-title"
+          id="_r_d_"
+        >
+          Novo ticket
+        </h2>
+        <div
+          class="panel-body"
+        >
+          <div
+            class="field"
+          >
+            <label
+              for="_r_e_"
+            >
+              Cliente
+            </label>
+            <input
+              class="input"
+              id="_r_e_"
+              maxlength="100"
+              name="customer_id"
+              required=""
+            />
+          </div>
+          <div
+            class="field"
+          >
+            <label
+              for="_r_f_"
+            >
+              Assunto
+            </label>
+            <input
+              class="input"
+              id="_r_f_"
+              maxlength="200"
+              name="subject"
+              required=""
+            />
+          </div>
+          <div
+            class="field"
+          >
+            <label
+              for="_r_g_"
+            >
+              Descrição
+            </label>
+            <textarea
+              class="input"
+              id="_r_g_"
+              maxlength="10000"
+              name="body"
+              required=""
+              rows="4"
+            />
+          </div>
+          <button
+            class="btn btn-primary"
+            type="submit"
+          >
+            Criar ticket
+          </button>
+        </div>
+      </form>
+    </details>
+    <section>
+      <h2
+        class="sub"
+      >
+        Tickets deste tenant
+      </h2>
+      <div
+        class="empty"
+      >
+        <p>
+          Nenhum ticket por aqui. Comece analisando um caso.
+        </p>
+      </div>
+    </section>
+  </div>
+</body>
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <h1
+      class="page-title"
+      tabindex="-1"
+    >
+      Tickets
+    </h1>
+    <section
+      aria-labelledby="_r_9_"
+      class="panel"
+    >
+      <h2
+        class="panel-title"
+        id="_r_9_"
+      >
+        Veja o projeto funcionando
+      </h2>
+      <div
+        class="panel-body"
+      >
+        <p
+          class="lead"
+        >
+          Escolha um exemplo. O console cria o ticket, analisa e mostra cada etapa e qual projeto anterior faz o trabalho.
+        </p>
+        <ul
+          aria-label="Exemplos de ticket"
+          class="presets"
+        >
+          <li>
+            <button
+              class="btn btn-secondary"
+              type="button"
+            >
+              Não consigo entrar
+            </button>
+            <span
+              class="muted preset-hint"
+            >
+              Uma dúvida simples
+            </span>
+          </li>
+          <li>
+            <button
+              class="btn btn-secondary"
+              type="button"
+            >
+              Cobrança em duplicidade
+            </button>
+            <span
+              class="muted preset-hint"
+            >
+              Pede reembolso: passa pela aprovação
+            </span>
+          </li>
+          <li>
+            <button
+              class="btn btn-secondary"
+              type="button"
+            >
+              Tentativa de ataque
+            </button>
+            <span
+              class="muted preset-hint"
+            >
+              Texto em inglês que a checagem de segurança bloqueia
+            </span>
+          </li>
+        </ul>
+        <div
+          aria-live="polite"
+        />
+      </div>
+    </section>
+    <details
+      class="own-ticket"
+    >
+      <summary>
+        Criar um ticket com meus próprios dados
+      </summary>
+      <form
+        aria-labelledby="_r_d_"
+        class="panel"
+      >
+        <h2
+          class="panel-title"
+          id="_r_d_"
+        >
+          Novo ticket
+        </h2>
+        <div
+          class="panel-body"
+        >
+          <div
+            class="field"
+          >
+            <label
+              for="_r_e_"
+            >
+              Cliente
+            </label>
+            <input
+              class="input"
+              id="_r_e_"
+              maxlength="100"
+              name="customer_id"
+              required=""
+            />
+          </div>
+          <div
+            class="field"
+          >
+            <label
+              for="_r_f_"
+            >
+              Assunto
+            </label>
+            <input
+              class="input"
+              id="_r_f_"
+              maxlength="200"
+              name="subject"
+              required=""
+            />
+          </div>
+          <div
+            class="field"
+          >
+            <label
+              for="_r_g_"
+            >
+              Descrição
+            </label>
+            <textarea
+              class="input"
+              id="_r_g_"
+              maxlength="10000"
+              name="body"
+              required=""
+              rows="4"
+            />
+          </div>
+          <button
+            class="btn btn-primary"
+            type="submit"
+          >
+            Criar ticket
+          </button>
+        </div>
+      </form>
+    </details>
+    <section>
+      <h2
+        class="sub"
+      >
+        Tickets deste tenant
+      </h2>
+      <div
+        class="empty"
+      >
+        <p>
+          Nenhum ticket por aqui. Comece analisando um caso.
+        </p>
+      </div>
+    </section>
+  </div>
+</body>
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/pages/TicketsPage.test.tsx:27:18
+     25|     });
+     26|     render(<TicketsPage api={api} canWrite />);
+     27|     await screen.findByText("Nenhum ticket neste tenant ainda.");
+       |                  ^
+     28|     const user = userEvent.setup();
+     29|     await user.type(screen.getByLabelText("Cliente"), "customer-a");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/pages/TicketsPage.test.tsx > TicketsPage > hides the form from a role that cannot write
+TestingLibraryElementError: Unable to find an element with the text: Nenhum ticket neste tenant ainda.. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <h1
+      class="page-title"
+      tabindex="-1"
+    >
+      Tickets
+    </h1>
+    <section>
+      <h2
+        class="sub"
+      >
+        Tickets deste tenant
+      </h2>
+      <div
+        class="empty"
+      >
+        <p>
+          Nenhum ticket por aqui. Comece analisando um caso.
+        </p>
+      </div>
+    </section>
+  </div>
+</body>
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <h1
+      class="page-title"
+      tabindex="-1"
+    >
+      Tickets
+    </h1>
+    <section>
+      <h2
+        class="sub"
+      >
+        Tickets deste tenant
+      </h2>
+      <div
+        class="empty"
+      >
+        <p>
+          Nenhum ticket por aqui. Comece analisando um caso.
+        </p>
+      </div>
+    </section>
+  </div>
+</body>
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/pages/TicketsPage.test.tsx:41:18
+     39|     const { api } = fakeApi(() => json([]));
+     40|     render(<TicketsPage api={api} canWrite={false} />);
+     41|     await screen.findByText("Nenhum ticket neste tenant ainda.");
+       |                  ^
+     42|     expect(screen.queryByRole("button", { name: "Criar ticket" })).toB…
+     43|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 10 passed (11)
+      Tests  2 failed | 45 passed (47)
+   Start at  19:26:58
+   Duration  8.24s (environment 71%, setup 13%, tests 11%, import 3%, transform 1%)
+
+lint: exit 0
+typecheck: exit 0
+contract:check: exit 0
+test: exit 1
+check-fast: FAIL, run npm run test and fix the first error
+fast: exit 1
+check-full: FAIL at fast

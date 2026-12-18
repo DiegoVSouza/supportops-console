@@ -19,6 +19,8 @@ for line in output.stdout.splitlines():
     label, _, value = line.partition(": ")
     if label in NAMES:
         env[NAMES[label]] = value
+    elif label == "demo":
+        env["E2E_DEMO_PASSWORD"] = value
 if any(name not in env for name in NAMES.values()):
     print("e2e: FAIL credentials output changed")
     sys.exit(1)

@@ -15,8 +15,8 @@ function b64url(value: unknown) {
   return Buffer.from(JSON.stringify(value)).toString("base64url");
 }
 
-async function signedIn(page: Page, roles: string[]) {
-  const token = `${b64url({ alg: "none" })}.${b64url({ preferred_username: "approver-a", tenant_id: "tenant-a", roles })}.sig`;
+async function signedIn(page: Page, roles: string[], tenant = "tenant-a", username = "approver-a") {
+  const token = `${b64url({ alg: "none" })}.${b64url({ preferred_username: username, tenant_id: tenant, roles })}.sig`;
   const user = { access_token: token, token_type: "Bearer", scope: "openid", profile: { sub: "u1" }, expires_at: Math.floor(Date.now() / 1000) + 3600 };
   await page.addInitScript(([key, value]) => sessionStorage.setItem(key as string, value as string), [`oidc.user:${ISSUER}:${CLIENT}`, JSON.stringify(user)]);
 }
@@ -34,7 +34,7 @@ async function mock(page: Page, seen: { auth: string[] }) {
   });
 }
 
-async function check(page: Page, name: string) {
+async function check(page: Page, name: string, folder = "office-look-005") {
   await page.evaluate(() => document.fonts.ready);
   const result = await new AxeBuilder({ page }).analyze();
   expect(result.violations.map((v) => `${name} ${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
@@ -43,7 +43,7 @@ async function check(page: Page, name: string) {
       .filter((e) => e.getBoundingClientRect().right > window.innerWidth + 0.5)
       .map((e) => `${e.tagName.toLowerCase()}.${String(e.className)}`).slice(0, 6));
   expect(wide, `${name} overflows horizontally`).toEqual([]);
-  await page.screenshot({ path: `artifacts/evidence/office-look-005/${name}-${page.viewportSize()?.width}.png`, fullPage: true });
+  await page.screenshot({ path: `artifacts/evidence/${folder}/${name}-${page.viewportSize()?.width}.png`, fullPage: true });
 }
 
 for (const size of sizes) {
@@ -75,6 +75,76 @@ for (const size of sizes) {
     expect(seen.auth.length).toBeGreaterThan(0);
     expect(seen.auth.every((h) => h.startsWith("Bearer "))).toBe(true);
     expect(errors).toEqual([]);
+  });
+}
+
+for (const size of sizes) {
+  test(`guided demo uses one session from analysis to simulated refund at ${size.width}px`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await signedIn(page, ["agent", "approver", "demo-visitor"], "tenant-demo", "demo");
+    await page.route("**/config.json", (route) => route.fulfill({ json: { oidcIssuer: ISSUER, oidcClientId: CLIENT, apiBaseUrl: "/api" } }));
+    let approved = false;
+    let taskCreated = false;
+    const verbs: string[] = [];
+    const ticket = { ...TICKET, subject: "Fui cobrado duas vezes", tenant_id: "tenant-demo", customer_id: "customer-demo" };
+    const approval = { ...APPROVAL, requested_by: "demo" };
+    await page.route("**/api/v1/**", async (route) => {
+      const request = route.request();
+      const path = new URL(request.url()).pathname;
+      if (request.method() === "POST") {
+        verbs.push(path);
+        if (path.endsWith("/tickets")) return route.fulfill({ status: 201, json: ticket });
+        if (path.endsWith("/tasks")) {
+          expect(request.postDataJSON()).toEqual({ ticket_id: "t-1" });
+          taskCreated = true;
+          return route.fulfill({ status: 202, json: { id: "task-demo", status: "queued" } });
+        }
+        expect(path).toBe("/api/v1/approvals/a-1/decision");
+        expect(request.postDataJSON()).toEqual({ decision: "approved" });
+        approved = true;
+        return route.fulfill({ json: { id: "a-1", state: "approved" } });
+      }
+      if (path.endsWith("/tickets")) return route.fulfill({ json: taskCreated ? [ticket] : [] });
+      if (path.endsWith("/tickets/t-1")) return route.fulfill({ json: ticket });
+      if (path.endsWith("/approvals")) return route.fulfill({ json: approved ? [] : [approval, { ...approval, id: "other-approval", ticket_id: "other-ticket" }] });
+      return route.fulfill({ json: approved
+        ? { id: "task-demo", status: "succeeded", result: { approval_state: "approved", refund: { amount_cents: 2500 } } }
+        : { id: "task-demo", status: "needs_approval", result: { approval_id: "a-1", approval_state: "pending", response: "Encontramos a cobrança no exemplo.", citations: [{ title: "Cobranças duplicadas" }] } },
+      });
+    });
+
+    await page.goto("/");
+    await expect(page.getByRole("navigation", { name: "Principal" }).getByRole("link")).toHaveCount(2);
+    await expect(page.getByRole("link", { name: "Atendimento" })).toHaveAttribute("aria-current", "page");
+    await check(page, "atendimento", "guided-demo-007");
+    await page.getByRole("link", { name: "Aprovações" }).click();
+    await expect(page.getByRole("link", { name: "Ir para Atendimento" })).toBeVisible();
+    await page.getByRole("link", { name: "Ir para Atendimento" }).click();
+    await page.getByRole("button", { name: "Analisar cobrança" }).click();
+    await expect(page.getByRole("status")).toHaveText(/Reembolso pronto para revisão/);
+    await expect(page.getByText("Encontramos a cobrança no exemplo.")).toBeVisible();
+    await expect(page.getByText("Cobranças duplicadas", { exact: true })).toBeHidden();
+    await page.getByText("Detalhes técnicos", { exact: true }).click();
+    await expect(page.getByText("Na demo, você simula a revisão na aba Aprovações.")).toBeVisible();
+    await page.reload();
+    const review = page.getByRole("link", { name: "Revisar reembolso" });
+    await expect(review).toHaveAttribute("href", "#/approvals?ticket=t-1&pedido=a-1");
+    await check(page, "analysis-result", "guided-demo-007");
+    await review.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("link", { name: "Aprovações" })).toHaveAttribute("aria-current", "page");
+    await expect(page.getByText("25,00", { exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Aprovar reembolso" })).toHaveCount(1);
+    await check(page, "review", "guided-demo-007");
+    await page.getByRole("button", { name: "Aprovar reembolso" }).click();
+    await expect(page.getByText("Confirme a aprovação do reembolso simulado de 25,00.")).toBeFocused();
+    await page.getByRole("button", { name: "Confirmar aprovação" }).click();
+    await expect(page.getByRole("heading", { name: "Aprovação registrada" })).toBeVisible();
+    await expect(page.getByText("Reembolso simulado registrado.", { exact: false })).toHaveCount(0);
+    await page.getByRole("link", { name: "Ver resultado do caso" }).click();
+    await expect(page.getByRole("status")).toContainText("Reembolso simulado registrado.");
+    await check(page, "refund-complete", "guided-demo-007");
+    expect(verbs).toEqual(["/api/v1/tickets", "/api/v1/tasks", "/api/v1/approvals/a-1/decision"]);
   });
 }
 

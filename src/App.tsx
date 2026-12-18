@@ -83,7 +83,7 @@ function SignIn({ manager, issuer, failed }: { manager: UserManager; issuer: str
     <main className="wrap signin">
       <p className="logo">SupportOps <span className="logo-sub">Console</span></p>
       <Headline>Central de atendimento</Headline>
-      <Lead>Tickets, análise assistida e aprovações de reembolso em um só lugar.</Lead>
+      <Lead>Entre com a conta da demo para analisar um caso de cobrança e acompanhar o reembolso simulado.</Lead>
       {error && <ErrorNote message="Não foi possível autenticar. Verifique o servidor de identidade e tente de novo." />}
       {waking && <WakeNotice service="o serviço de login" elapsed={elapsed} expected={25} onRetry={() => void start()} labels={WAKE_LABELS} />}
       <Button disabled={waking} disabledReason={waking ? "Aguarde o serviço de login acordar." : undefined} onClick={() => void start()}>Entrar</Button>
@@ -98,11 +98,13 @@ function Console({ manager, session, apiBaseUrl }: { manager: UserManager; sessi
   const expire = useCallback(() => void manager.removeUser(), [manager]);
   const api = useMemo(() => createApi(apiBaseUrl, () => token.current, expire), [apiBaseUrl, expire]);
   const canApprove = session.roles.includes("approver");
+  const canAct = session.roles.includes("agent");
+  const guided = session.tenant === "tenant-demo" && session.roles.includes("demo-visitor") && canAct && canApprove;
   return (
-    <Layout session={session} route={route} canApprove={canApprove} onSignOut={() => void manager.signoutRedirect()}>
-      {route.name === "tickets" && <TicketsPage api={api} canWrite={session.roles.includes("agent")} tenant={session.tenant} />}
-      {route.name === "ticket" && <TicketPage key={route.id} api={api} id={route.id} canAct={session.roles.includes("agent")} />}
-      {route.name === "approvals" && <ApprovalsPage api={api} canApprove={canApprove} />}
+    <Layout session={session} route={route} guided={guided} canApprove={canApprove} onSignOut={() => void manager.signoutRedirect()}>
+      {route.name === "tickets" && <TicketsPage api={api} canWrite={canAct} tenant={session.tenant} guided={guided} />}
+      {route.name === "ticket" && <TicketPage key={route.id} api={api} id={route.id} canAct={canAct} guided={guided} />}
+      {route.name === "approvals" && <ApprovalsPage key={route.approvalId ?? route.ticketId ?? "queue"} api={api} canApprove={canApprove} guided={guided} ticketId={route.ticketId} approvalId={route.approvalId} />}
     </Layout>
   );
 }

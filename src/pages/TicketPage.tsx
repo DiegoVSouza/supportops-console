@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Button, Field, Panel, SelectField, Toast } from "../ui";
-import { describeError, type Api, type Task, type Ticket } from "../api/client";
+import { describeError, formatCents, type Api, type Task, type Ticket } from "../api/client";
 import { ErrorNote, Loading, Seal } from "../components/Feedback";
 import { PageTitle } from "../components/Layout";
+import { approvalLink, currentDemoRun, readTicketTask, rememberDemoRun, rememberTicketTask } from "../demoSession";
 import { describeTaskError, escalationNote } from "../taskText";
 
 const POLL_MS = 3000;
@@ -10,36 +11,18 @@ const TERMINAL = new Set(["succeeded", "failed", "needs_approval", "expired"]);
 
 interface Citation { document_id?: string; title?: string; text?: string }
 
-function taskKey(ticketId: string) {
-  return `triage-task:${ticketId}`;
-}
-
-function readStoredTask(ticketId: string): string | null {
-  try {
-    return window.sessionStorage.getItem(taskKey(ticketId));
-  } catch {
-    return null;
-  }
-}
-
-function storeTask(ticketId: string, id: string) {
-  try {
-    window.sessionStorage.setItem(taskKey(ticketId), id);
-  } catch {
-    // Only the reload convenience is lost when storage is blocked.
-  }
-}
-
-export function TicketPage({ api, id, canAct }: { api: Api; id: string; canAct: boolean }) {
+export function TicketPage({ api, id, canAct, guided = false }: { api: Api; id: string; canAct: boolean; guided?: boolean }) {
   const [ticket, setTicket] = useState<Ticket | null>(null);
   const [error, setError] = useState("");
   const [toast, setToast] = useState("");
-  const [taskId, setTaskId] = useState(() => readStoredTask(id));
+  const [taskId, setTaskId] = useState(() => readTicketTask(id));
   const closeToast = useCallback(() => setToast(""), []);
   const followTask = useCallback((task: string) => {
-    storeTask(id, task);
+    const demo = guided ? currentDemoRun() : null;
+    if (demo?.ticketId === id) rememberDemoRun({ ...demo, taskId: task });
+    else rememberTicketTask(id, task);
     setTaskId(task);
-  }, [id]);
+  }, [guided, id]);
 
   useEffect(() => {
     void api.GET("/v1/tickets/{ticket_id}", { params: { path: { ticket_id: id } } }).then(({ data, error: failure, response }) => {
@@ -50,10 +33,7 @@ export function TicketPage({ api, id, canAct }: { api: Api; id: string; canAct: 
 
   if (error) return <><PageTitle>Ticket</PageTitle><ErrorNote message={error} /><p><a href="#/tickets">Voltar para tickets</a></p></>;
   if (!ticket) return <Loading />;
-  return (
-    <>
-      <p><a href="#/tickets">← Voltar para tickets</a></p>
-      <PageTitle>{ticket.subject}</PageTitle>
+  const details = (
       <section className="panel" aria-labelledby="ticket-details">
         <h2 id="ticket-details" className="panel-title">Detalhes</h2>
         <div className="panel-body">
@@ -66,20 +46,32 @@ export function TicketPage({ api, id, canAct }: { api: Api; id: string; canAct: 
           <p className="prewrap">{ticket.body}</p>
         </div>
       </section>
-      <Triage api={api} ticketId={id} canAct={canAct} taskId={taskId} onStarted={followTask} />
-      {canAct && <Refund api={api} ticketId={id} onDone={setToast} onTask={followTask} />}
-      {canAct && <Rating api={api} ticketId={id} onDone={setToast} />}
+  );
+  return (
+    <>
+      <p><a href="#/tickets">{guided ? "← Voltar a Atendimento" : "← Voltar para tickets"}</a></p>
+      <PageTitle>{ticket.subject}</PageTitle>
+      {!guided && details}
+      <Triage api={api} ticketId={id} canAct={canAct} taskId={taskId} onStarted={followTask} guided={guided} />
+      {guided && <details className="own-ticket"><summary>Dados do caso</summary>{details}</details>}
+      {canAct && (guided
+        ? <details className="own-ticket"><summary>Pedir reembolso manual</summary><Refund api={api} ticketId={id} onDone={setToast} onTask={followTask} guided /></details>
+        : <Refund api={api} ticketId={id} onDone={setToast} onTask={followTask} />)}
+      {canAct && (guided
+        ? <details className="own-ticket"><summary>Avaliar atendimento</summary><Rating api={api} ticketId={id} onDone={setToast} /></details>
+        : <Rating api={api} ticketId={id} onDone={setToast} />)}
       {toast && <Toast kind="ok" onClose={closeToast} closeLabel="Fechar aviso">{toast}</Toast>}
     </>
   );
 }
 
-function Triage({ api, ticketId, canAct, taskId, onStarted }: {
+function Triage({ api, ticketId, canAct, taskId, onStarted, guided }: {
   api: Api;
   ticketId: string;
   canAct: boolean;
   taskId: string | null;
   onStarted: (task: string) => void;
+  guided: boolean;
 }) {
   const [task, setTask] = useState<Task | null>(null);
   const [error, setError] = useState("");
@@ -119,22 +111,28 @@ function Triage({ api, ticketId, canAct, taskId, onStarted }: {
     onStarted(data.id);
   }
 
-  const running = task !== null && !TERMINAL.has(task.status);
-  const result = task?.result as { response?: string; citations?: Citation[]; approval_state?: string; refund?: { amount_cents?: number }; llm_steps?: ModelCall[]; escalated?: boolean; stop_reason?: string } | null | undefined;
+  const running = Boolean(taskId && !error && (!task || !TERMINAL.has(task.status)));
+  const result = task?.result as { response?: string; citations?: Citation[]; approval_id?: string; approval_state?: string; refund?: { amount_cents?: number }; llm_steps?: ModelCall[]; escalated?: boolean; stop_reason?: string } | null | undefined;
+  const expired = task?.error === "authorization_expired" || task?.status === "expired";
+  const canStart = canAct && (!guided || !taskId || expired || task?.status === "failed");
   return (
-    <Panel title="Análise">
+    <Panel title={guided ? "Resultado do caso" : "Análise"}>
       {error && <ErrorNote message={error} />}
-      {canAct && <Button onClick={() => void start()} disabled={busy || running} disabledReason={running ? "A análise está em andamento." : undefined}>{task ? "Analisar novamente" : "Analisar ticket"}</Button>}
-      {!task && !taskId && <p className="muted">Nenhuma análise nesta sessão.</p>}
-      <div aria-live="polite">
+      {canStart && <Button onClick={() => void start()} disabled={busy || running} disabledReason={running ? "A análise está em andamento." : undefined}>{task ? "Analisar novamente" : "Analisar ticket"}</Button>}
+      {!task && !taskId && <p className="muted">{guided ? "Analise o caso para receber uma resposta e ver o próximo passo." : "Nenhuma análise nesta sessão."}</p>}
+      <div role="status" className={guided ? "demo-status" : undefined}>
+        {guided && running && <p>Aguardando a conclusão do caso.</p>}
         {task && <p><Seal status={task.status} /></p>}
-        {task?.error && <ErrorNote message={describeTaskError(task.error)} />}
+        {guided && expired && <p>O prazo terminou antes da execução. Inicie uma nova análise para abrir outro pedido.</p>}
         {result?.escalated && <p className="note">{escalationNote(result)}</p>}
-        {result?.response && !result.escalated && <p className="answer prewrap">{result.response}</p>}
-        {task?.status === "needs_approval" && <p>Reembolso aguardando decisão. A tarefa continua depois que um aprovador decidir.</p>}
+        {task?.status === "needs_approval" && <p>{guided ? "Reembolso aguardando decisão. Revise o pedido para continuar." : "Reembolso aguardando decisão. A tarefa continua depois que um aprovador decidir."}</p>}
         {result?.refund && <p>✓ Reembolso simulado registrado.</p>}
+        {guided && typeof result?.refund?.amount_cents === "number" && <p>Valor registrado na simulação {formatCents(result.refund.amount_cents)}.</p>}
         {result?.approval_state === "rejected" && <p>✕ Reembolso rejeitado pelo aprovador.</p>}
       </div>
+      {task?.error && !(guided && expired) && <ErrorNote message={describeTaskError(task.error, !guided)} />}
+      {guided && task?.status === "needs_approval" && <a className="btn btn-primary demo-action" href={approvalLink(ticketId, result?.approval_id)}>Revisar reembolso</a>}
+      {result?.response && !result.escalated && !(guided && (result.refund || result.approval_state === "rejected")) && <p className="answer prewrap">{result.response}</p>}
       {result?.citations && result.citations.length > 0 && (
         <>
           <h3 className="sub">Fontes</h3>
@@ -145,7 +143,9 @@ function Triage({ api, ticketId, canAct, taskId, onStarted }: {
           </ul>
         </>
       )}
-      {result?.llm_steps && result.llm_steps.length > 0 && <ModelCalls steps={result.llm_steps} />}
+      {result?.llm_steps && result.llm_steps.length > 0 && (guided
+        ? <details className="demo-details"><summary>Detalhes técnicos</summary><ModelCalls steps={result.llm_steps} /></details>
+        : <ModelCalls steps={result.llm_steps} />)}
     </Panel>
   );
 }
@@ -187,11 +187,12 @@ function ModelCalls({ steps }: { steps: ModelCall[] }) {
   );
 }
 
-function Refund({ api, ticketId, onDone, onTask }: {
+function Refund({ api, ticketId, onDone, onTask, guided = false }: {
   api: Api;
   ticketId: string;
   onDone: (message: string) => void;
   onTask: (task: string) => void;
+  guided?: boolean;
 }) {
   const [error, setError] = useState("");
   const key = useRef(crypto.randomUUID());
@@ -217,7 +218,7 @@ function Refund({ api, ticketId, onDone, onTask }: {
   return (
     <Panel as="form" title="Solicitar reembolso" onSubmit={(event) => void submit(event)}>
       {error && <ErrorNote message={error} />}
-      <Field label="Valor em centavos (1 a 5000)" name="amount_cents" type="number" min={1} max={5000} required hint="Um aprovador decide. Aprovado, o reembolso é executado no valor pedido. A autorização vale 15 minutos." />
+      <Field label="Valor em centavos (1 a 5000)" name="amount_cents" type="number" min={1} max={5000} required hint={guided ? "Revise o pedido na aba Aprovações. O prazo para decidir é de 15 minutos." : "Um aprovador decide. Aprovado, o reembolso é executado no valor pedido. A autorização vale 15 minutos."} />
       <Button type="submit" variant="secondary">Pedir aprovação</Button>
     </Panel>
   );

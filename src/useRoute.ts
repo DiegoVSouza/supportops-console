@@ -1,10 +1,16 @@
 import { useEffect, useState } from "react";
 
-export type Route = { name: "tickets" } | { name: "ticket"; id: string } | { name: "approvals" };
+export type Route = { name: "tickets" } | { name: "ticket"; id: string } | { name: "approvals"; ticketId?: string; approvalId?: string };
 
 export function parseRoute(hash: string): Route {
-  const [, first, second] = hash.replace(/^#/, "").split("/");
-  if (first === "approvals") return { name: "approvals" };
+  const [path = "", search] = hash.replace(/^#/, "").split("?", 2);
+  const [, first, second] = path.split("/");
+  if (first === "approvals") {
+    const query = new URLSearchParams(search);
+    const ticketId = query.get("ticket");
+    const approvalId = query.get("pedido");
+    return { name: "approvals", ...(ticketId ? { ticketId } : {}), ...(approvalId ? { approvalId } : {}) };
+  }
   if (first === "tickets" && second) return { name: "ticket", id: decodeURIComponent(second) };
   return { name: "tickets" };
 }

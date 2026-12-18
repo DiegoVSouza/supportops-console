@@ -12,8 +12,9 @@ export const TASK_ERRORS: Record<string, string> = {
   invalid_input: "A análise não pôde ser concluída com os dados deste ticket.",
 };
 
-export function describeTaskError(code: string): string {
-  return `Falha na análise: ${TASK_ERRORS[code] ?? "erro interno do serviço."} (código: ${code})`;
+export function describeTaskError(code: string, showCode = true): string {
+  const message = `Falha na análise: ${TASK_ERRORS[code] ?? "erro interno do serviço."}`;
+  return showCode ? `${message} (código: ${code})` : message;
 }
 
 /** Why the run went to a person: the sources had no answer, or an agent asked for human review. */

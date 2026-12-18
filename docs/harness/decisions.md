@@ -1,5 +1,9 @@
 # Intake decisions — P06 SupportOps Console
 
+## Guided demo entry
+
+The public account uses the isolated `tenant-demo` tenant and the signed `demo-visitor` role. Atendimento starts the duplicate charge case and Aprovações reviews that same case from the browser session. Real task states drive confirmation. Sources, case history and execution details expand on demand. See phase 007.
+
 ## Current hosting decision, reconciled 2026-11-04
 
 The later owner decision keeps the public console on Fly (`supportops-lab-web`), as recorded in README.md and the 2026-11-02 progress entry. No Cloudflare Pages console deployment is planned. The Pages/cross-origin design below is historical build capability, superseded as a public hosting destination. Existing Fly flow and separate silent-renewal acceptance are recorded in `artifacts/evidence/status-reconcile/e2e-fly-head.txt` and `e2e-fly-renewal.txt`, both exit 0. This clarification authorizes no new deployment or public test.

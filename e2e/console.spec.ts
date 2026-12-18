@@ -22,6 +22,32 @@ async function expectNoViolations(page: Page) {
   expect(result.violations.map((violation) => `${violation.id}: ${violation.nodes[0]?.target}`)).toEqual([]);
 }
 
+test("the guided demo finishes a refund in one Keycloak session", async ({ browser }) => {
+  test.skip(!process.env.E2E_DEMO_PASSWORD, "requires the dedicated demo account");
+  const context = await browser.newContext({ ignoreHTTPSErrors: true, viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  await page.goto("/");
+  await page.getByRole("button", { name: "Entrar" }).click();
+  await page.locator("#username").waitFor({ timeout: 240_000 });
+  await page.locator("#username").fill("demo");
+  await page.locator("#password").fill(password("E2E_DEMO_PASSWORD"));
+  await page.locator("#kc-login").click();
+  await expect(page.getByRole("heading", { level: 1, name: "Atendimento" })).toBeVisible({ timeout: 45_000 });
+  await expect(page.getByRole("navigation", { name: "Principal" }).getByRole("link")).toHaveCount(2);
+  await page.getByRole("button", { name: "Analisar cobrança" }).click();
+  await expect(page.getByRole("link", { name: "Revisar reembolso" })).toBeVisible({ timeout: 60_000 });
+  await expectNoViolations(page);
+  await page.getByRole("link", { name: "Revisar reembolso" }).click();
+  await expect(page.getByRole("button", { name: "Aprovar reembolso" })).toBeVisible();
+  await page.getByRole("button", { name: "Aprovar reembolso" }).click();
+  await page.getByRole("button", { name: "Confirmar aprovação" }).click();
+  await expect(page.getByRole("heading", { name: "Aprovação registrada" })).toBeVisible();
+  await page.getByRole("link", { name: "Ver resultado do caso" }).click();
+  await expect(page.getByText("Reembolso simulado registrado.", { exact: false })).toBeVisible({ timeout: 60_000 });
+  await expectNoViolations(page);
+  await context.close();
+});
+
 test("agent and approver complete a refund, and tenants stay apart", async ({ browser }) => {
   const stamp = Date.now();
   const subject = `E2E refund invoice ${stamp}`;
