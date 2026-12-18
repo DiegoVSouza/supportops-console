@@ -3,6 +3,7 @@ import { Button, Field, Panel, SelectField, Toast } from "../ui";
 import { describeError, type Api, type Task, type Ticket } from "../api/client";
 import { ErrorNote, Loading, Seal } from "../components/Feedback";
 import { PageTitle } from "../components/Layout";
+import { describeTaskError, escalationNote } from "../taskText";
 
 const POLL_MS = 3000;
 const TERMINAL = new Set(["succeeded", "failed", "needs_approval", "expired"]);
@@ -119,7 +120,7 @@ function Triage({ api, ticketId, canAct, taskId, onStarted }: {
   }
 
   const running = task !== null && !TERMINAL.has(task.status);
-  const result = task?.result as { response?: string; citations?: Citation[]; approval_state?: string; refund?: { amount_cents?: number }; llm_steps?: ModelCall[]; escalated?: boolean } | null | undefined;
+  const result = task?.result as { response?: string; citations?: Citation[]; approval_state?: string; refund?: { amount_cents?: number }; llm_steps?: ModelCall[]; escalated?: boolean; stop_reason?: string } | null | undefined;
   return (
     <Panel title="Análise">
       {error && <ErrorNote message={error} />}
@@ -128,7 +129,7 @@ function Triage({ api, ticketId, canAct, taskId, onStarted }: {
       <div aria-live="polite">
         {task && <p><Seal status={task.status} /></p>}
         {task?.error && <ErrorNote message={describeTaskError(task.error)} />}
-        {result?.escalated && <p className="note">Encaminhado para um atendente: a base de conhecimento não tem um artigo que responda a este ticket.</p>}
+        {result?.escalated && <p className="note">{escalationNote(result)}</p>}
         {result?.response && !result.escalated && <p className="answer prewrap">{result.response}</p>}
         {task?.status === "needs_approval" && <p>Reembolso aguardando decisão. A tarefa continua depois que um aprovador decidir.</p>}
         {result?.refund && <p>✓ Reembolso simulado registrado.</p>}
@@ -150,22 +151,6 @@ function Triage({ api, ticketId, canAct, taskId, onStarted }: {
 }
 
 /** A failed analysis names its cause in plain words. The code comes from a fixed list; anything else stays generic. */
-const TASK_ERRORS: Record<string, string> = {
-  model_contract: "O modelo respondeu fora do formato esperado. Tente analisar de novo.",
-  provider_unavailable: "O provedor do modelo está indisponível ou no limite de uso agora. Tente de novo em alguns minutos.",
-  budget_unavailable: "O orçamento da demonstração não permite outra análise agora.",
-  retrieval_refused: "A base de conhecimento não trouxe fontes seguras para este ticket.",
-  execution_limit: "A análise passou do limite de tempo ou de tokens.",
-  timeout: "A análise demorou demais. Tente de novo.",
-  dependency_failure: "Um serviço interno não respondeu. Tente de novo.",
-  authorization_expired: "A autorização da análise expirou. Inicie de novo.",
-  authorization_failure: "Sem permissão para concluir a análise.",
-  invalid_input: "A análise não pôde ser concluída com os dados deste ticket.",
-};
-
-export function describeTaskError(code: string): string {
-  return `Falha na análise: ${TASK_ERRORS[code] ?? "erro interno do serviço."} (código: ${code})`;
-}
 
 /** One row per real model call of the run. Every number comes from the provider receipt, none is computed here. */
 interface ModelCall {
@@ -269,3 +254,5 @@ function Rating({ api, ticketId, onDone }: { api: Api; ticketId: string; onDone:
     </Panel>
   );
 }
+
+export { describeTaskError };

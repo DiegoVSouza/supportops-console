@@ -4,6 +4,7 @@ import { describeError, type Api } from "../api/client";
 import { ErrorNote } from "../components/Feedback";
 import { FlowChart } from "../components/FlowChart";
 import { PRESETS, demoCustomer, type Preset, type RunView } from "../flow";
+import { describeTaskError, escalationNote } from "../taskText";
 
 const POLL_MS = 2000;
 const TERMINAL = new Set(["succeeded", "failed", "needs_approval", "expired"]);
@@ -69,7 +70,8 @@ export function DemoRunner({ api, tenant, onCreated }: { api: Api; tenant: strin
     setTaskId(started.data.id);
   }
 
-  const answer = typeof run.result?.response === "string" ? run.result.response : "";
+  const escalated = run.result?.escalated === true;
+  const answer = escalated ? "" : typeof run.result?.response === "string" ? run.result.response : "";
   const started = run.ticketCreated || error !== "";
   return (
     <Panel title="Veja o projeto funcionando">
@@ -91,7 +93,7 @@ export function DemoRunner({ api, tenant, onCreated }: { api: Api; tenant: strin
             {last && <Button onClick={() => void start(last)} disabled={busy}>Tentar de novo</Button>}
           </>
         )}
-        {run.status === "failed" && <ErrorNote message={`A análise falhou${run.error ? `: ${run.error}` : "."} Tente de novo.`} />}
+        {run.status === "failed" && <ErrorNote message={run.error ? describeTaskError(run.error) : "A análise falhou. Tente de novo."} />}
         {run.status === "failed" && last && <Button onClick={() => void start(last)} disabled={busy}>Tentar de novo</Button>}
       </div>
       {started && <FlowChart run={run} />}
@@ -101,6 +103,7 @@ export function DemoRunner({ api, tenant, onCreated }: { api: Api; tenant: strin
           <p className="lead prewrap">{answer}</p>
         </>
       )}
+      {escalated && <p className="note">{escalationNote(run.result as { stop_reason?: string })}</p>}
       {run.status === "needs_approval" && <p>Há um reembolso aguardando decisão. Um aprovador decide na aba Aprovações.</p>}
     </Panel>
   );

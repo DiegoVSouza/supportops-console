@@ -32,4 +32,24 @@ describe("DemoRunner", () => {
     expect((await screen.findByRole("alert")).textContent).toContain("ticket:write scope required");
     expect(screen.getByRole("button", { name: "Tentar de novo" })).toBeTruthy();
   });
+
+  it("says an escalated run went to a person and names a failure in plain words", async () => {
+    let status = "succeeded";
+    const { api } = fakeApi((request) => {
+      const { pathname } = new URL(request.url);
+      if (pathname.endsWith("/v1/tickets")) return json(AGENT_TICKET, 201);
+      if (pathname.endsWith("/v1/tasks")) return json({ id: "task-1", status: "queued" }, 202);
+      return status === "succeeded"
+        ? json({ id: "task-1", status, result: { response: "The agents handed this ticket to a support agent.", escalated: true, stop_reason: "escalated", citations: [] } })
+        : json({ id: "task-1", status: "failed", error: "execution_limit" });
+    });
+    render(<DemoRunner api={api} tenant="tenant-a" onCreated={async () => undefined} />);
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "Não consigo entrar" }));
+    expect(await screen.findByText("Encaminhado para um atendente: os agentes pediram revisão humana deste ticket.")).toBeTruthy();
+    expect(screen.queryByText("The agents handed this ticket to a support agent.")).toBeNull();
+    status = "failed";
+    await user.click(screen.getByRole("button", { name: "Cobrança em duplicidade" }));
+    expect(await screen.findByText(/\(código: execution_limit\)/)).toBeTruthy();
+  });
 });
