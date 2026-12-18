@@ -1,11 +1,7 @@
-import "colagem-ui/fonts.css";
-import "colagem-ui/plate-fonts.css";
-import "colagem-ui/tokens.css";
-import "colagem-ui/style.css";
-import "./styles/console.css";
+import "./styles/office.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { Button, Headline } from "colagem-ui";
+import { Button, Headline } from "./ui";
 import { App } from "./App";
 import { ErrorNote } from "./components/Feedback";
 import { loadConfig } from "./config";

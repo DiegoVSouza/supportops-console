@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
-import { AppFooter, AppHeader, Button, Headline, Plate, SkipLink } from "colagem-ui";
+import { AppFooter, AppHeader, Button, Headline, SkipLink } from "../ui";
 import type { Session } from "../auth";
 import type { Route } from "../useRoute";
 
 export function Logo() {
-  return <Plate text="SUPPORTOPS" size="logo" />;
+  return <span className="logo">SupportOps <span className="logo-sub">Console</span></span>;
 }
 
 export function Layout({ session, route, canApprove, onSignOut, children }: {

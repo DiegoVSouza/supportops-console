@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Button, Panel } from "colagem-ui";
+import { Button, Panel } from "../ui";
 import { describeError, type Api } from "../api/client";
 import { ErrorNote } from "../components/Feedback";
 import { FlowChart } from "../components/FlowChart";

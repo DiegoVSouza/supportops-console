@@ -125,3 +125,12 @@ describe("TicketPage", () => {
     await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("ticket not found"));
   });
 });
+
+describe("analysis failure text", () => {
+  it("names a known cause in plain words and keeps the code", async () => {
+    const { describeTaskError } = await import("./TicketPage");
+    expect(describeTaskError("provider_unavailable")).toContain("provedor do modelo");
+    expect(describeTaskError("provider_unavailable")).toContain("(código: provider_unavailable)");
+    expect(describeTaskError("something_new")).toContain("erro interno do serviço");
+  });
+});

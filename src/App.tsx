@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Button, Headline, Lead, Plate, WakeNotice, useElapsed } from "colagem-ui";
+import { Button, Headline, Lead, WakeNotice, useElapsed } from "./ui";
 import type { UserManager } from "oidc-client-ts";
 import { createApi } from "./api/client";
 import { createUserManager, isCallback, sessionFrom, type Session } from "./auth";
@@ -81,7 +81,7 @@ function SignIn({ manager, issuer, failed }: { manager: UserManager; issuer: str
 
   return (
     <main className="wrap signin">
-      <Plate text="SupportOps" label="Console" />
+      <p className="logo">SupportOps <span className="logo-sub">Console</span></p>
       <Headline>Central de atendimento</Headline>
       <Lead>Tickets, análise assistida e aprovações de reembolso em um só lugar.</Lead>
       {error && <ErrorNote message="Não foi possível autenticar. Verifique o servidor de identidade e tente de novo." />}

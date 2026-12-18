@@ -43,6 +43,7 @@ async function check(page: Page, name: string) {
       .filter((e) => e.getBoundingClientRect().right > window.innerWidth + 0.5)
       .map((e) => `${e.tagName.toLowerCase()}.${String(e.className)}`).slice(0, 6));
   expect(wide, `${name} overflows horizontally`).toEqual([]);
+  await page.screenshot({ path: `artifacts/evidence/office-look-005/${name}-${page.viewportSize()?.width}.png`, fullPage: true });
 }
 
 for (const size of sizes) {

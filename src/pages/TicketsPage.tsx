@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { Button, Card, EmptyState, Field, Panel } from "colagem-ui";
+import { Button, DataTable, EmptyState, Field, Panel } from "../ui";
 import { describeError, type Api, type Ticket } from "../api/client";
 import { ErrorNote, Loading, Seal } from "../components/Feedback";
 import { PageTitle } from "../components/Layout";
@@ -34,23 +34,19 @@ export function TicketsPage({ api, canWrite, tenant = "" }: { api: Api; canWrite
         <div>
           {tickets === null && !error && <Loading />}
           {tickets?.length === 0 && <EmptyState numeral="00" text="Nenhum ticket neste tenant ainda." />}
-          <ul className="items">
-            {newest.map((ticket, index) => (
-              <li key={ticket.id}>
-                <Card
-                  index={index}
-                  headingLevel={2}
-                  label={`Ticket: ${ticket.subject}`}
-                  seal={<Seal status={ticket.status ?? "open"} />}
-                  title={<a className="card-link" href={`#/tickets/${encodeURIComponent(ticket.id ?? "")}`}>{ticket.subject}</a>}
-                  summary={ticket.body}
-                  clamp
-                  meta={new Date(ticket.created_at ?? "").toLocaleString("pt-BR")}
-                  tag={ticket.customer_id}
-                />
-              </li>
-            ))}
-          </ul>
+          {newest.length > 0 && (
+            <DataTable<Ticket>
+              caption="Tickets, do mais recente ao mais antigo"
+              rowKey={(ticket) => ticket.id ?? ticket.subject}
+              rows={newest}
+              columns={[
+                { key: "subject", label: "Assunto", render: (ticket) => <a href={`#/tickets/${encodeURIComponent(ticket.id ?? "")}`}>{ticket.subject}</a> },
+                { key: "customer", label: "Cliente", render: (ticket) => ticket.customer_id },
+                { key: "status", label: "Status", render: (ticket) => <Seal status={ticket.status ?? "open"} /> },
+                { key: "created", label: "Aberto em", render: (ticket) => new Date(ticket.created_at ?? "").toLocaleString("pt-BR") },
+              ]}
+            />
+          )}
         </div>
       </div>
     </>

@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -13,21 +12,21 @@ function walk(dir: string): string[] {
   });
 }
 
-describe("design system adoption (DS-001)", () => {
-  it("no color literal, color function or rounded corner in this repository's own sources", () => {
+describe("office look (DS-001, revised 2026-12-18)", () => {
+  it("colors live only in the tokens of src/styles/office.css; no other source has a color literal or color function", () => {
     const files = walk(join(root, "src")).filter((f) => /\.(css|tsx?)$/.test(f) && !/\.test\.|schema\.d\.ts/.test(f));
     for (const f of files) {
-      const text = readFileSync(f, "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/href="#[^"]*"/g, "").replace(/`#\/[^`]*`/g, "");
+      let text = readFileSync(f, "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/href="#[^"]*"/g, "").replace(/`#\/[^`]*`/g, "");
+      // The token block is the one place a color is written; white and the toast shadow are allowed in the stylesheet only.
+      if (f.endsWith("office.css")) text = text.replace(/:root\s*\{[^}]*\}/, "").replace(/#fff\b/g, "").replace(/rgba\(0, 0, 0, 0\.12\)/g, "");
       expect(/#[0-9a-fA-F]{3,8}\b/.test(text), `${f} has a color literal`).toBe(false);
       expect(/\b(rgb|rgba|hsl|hsla)\(/.test(text), `${f} uses a color function`).toBe(false);
-      expect(/border-radius/.test(text), `${f} rounds a corner`).toBe(false);
     }
   });
 
-  it("the vendored colagem-ui tarball matches the pinned SHA-256", () => {
-    const lock = JSON.parse(readFileSync(join(root, "docs/harness/sources.lock.json"), "utf8"))["colagem-ui"];
-    const sha = createHash("sha256").update(readFileSync(join(root, lock.tarball))).digest("hex");
-    expect(sha).toBe(lock.sha256);
+  it("the console no longer depends on the portfolio's design system", () => {
+    const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+    expect(Object.keys({ ...pkg.dependencies, ...pkg.devDependencies })).not.toContain("colagem-ui");
   });
 });
 

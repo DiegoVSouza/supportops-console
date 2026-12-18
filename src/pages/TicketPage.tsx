@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { Button, Card, Field, Panel, SelectField, Toast } from "colagem-ui";
+import { Button, Field, Panel, SelectField, Toast } from "../ui";
 import { describeError, type Api, type Task, type Ticket } from "../api/client";
 import { ErrorNote, Loading, Seal } from "../components/Feedback";
 import { PageTitle } from "../components/Layout";
@@ -53,18 +53,18 @@ export function TicketPage({ api, id, canAct }: { api: Api; id: string; canAct: 
     <>
       <p><a href="#/tickets">← Voltar para tickets</a></p>
       <PageTitle>{ticket.subject}</PageTitle>
-      <Card
-        variant="focus"
-        index={1}
-        headingLevel={2}
-        label={`Ticket: ${ticket.subject}`}
-        seal={<Seal status={ticket.status ?? "open"} />}
-        title="Descrição"
-        meta={new Date(ticket.created_at ?? "").toLocaleString("pt-BR")}
-        tag={ticket.customer_id}
-      >
-        <p className="card-sum prewrap">{ticket.body}</p>
-      </Card>
+      <section className="panel" aria-labelledby="ticket-details">
+        <h2 id="ticket-details" className="panel-title">Detalhes</h2>
+        <div className="panel-body">
+          <dl className="details">
+            <dt>Status</dt><dd><Seal status={ticket.status ?? "open"} /></dd>
+            <dt>Cliente</dt><dd>{ticket.customer_id}</dd>
+            <dt>Aberto em</dt><dd>{new Date(ticket.created_at ?? "").toLocaleString("pt-BR")}</dd>
+          </dl>
+          <h3 className="sub">Descrição</h3>
+          <p className="prewrap">{ticket.body}</p>
+        </div>
+      </section>
       <Triage api={api} ticketId={id} canAct={canAct} taskId={taskId} onStarted={followTask} />
       {canAct && <Refund api={api} ticketId={id} onDone={setToast} onTask={followTask} />}
       {canAct && <Rating api={api} ticketId={id} onDone={setToast} />}
@@ -119,7 +119,7 @@ function Triage({ api, ticketId, canAct, taskId, onStarted }: {
   }
 
   const running = task !== null && !TERMINAL.has(task.status);
-  const result = task?.result as { response?: string; citations?: Citation[]; approval_state?: string; refund?: { amount_cents?: number }; llm_steps?: ModelCall[] } | null | undefined;
+  const result = task?.result as { response?: string; citations?: Citation[]; approval_state?: string; refund?: { amount_cents?: number }; llm_steps?: ModelCall[]; escalated?: boolean } | null | undefined;
   return (
     <Panel title="Análise">
       {error && <ErrorNote message={error} />}
@@ -127,8 +127,9 @@ function Triage({ api, ticketId, canAct, taskId, onStarted }: {
       {!task && !taskId && <p className="muted">Nenhuma análise nesta sessão.</p>}
       <div aria-live="polite">
         {task && <p><Seal status={task.status} /></p>}
-        {task?.error && <ErrorNote message={`Falha: ${task.error}`} />}
-        {result?.response && <p className="lead prewrap">{result.response}</p>}
+        {task?.error && <ErrorNote message={describeTaskError(task.error)} />}
+        {result?.escalated && <p className="note">Encaminhado para um atendente: a base de conhecimento não tem um artigo que responda a este ticket.</p>}
+        {result?.response && !result.escalated && <p className="answer prewrap">{result.response}</p>}
         {task?.status === "needs_approval" && <p>Reembolso aguardando decisão. A tarefa continua depois que um aprovador decidir.</p>}
         {result?.refund && <p>✓ Reembolso simulado registrado.</p>}
         {result?.approval_state === "rejected" && <p>✕ Reembolso rejeitado pelo aprovador.</p>}
@@ -148,6 +149,24 @@ function Triage({ api, ticketId, canAct, taskId, onStarted }: {
   );
 }
 
+/** A failed analysis names its cause in plain words. The code comes from a fixed list; anything else stays generic. */
+const TASK_ERRORS: Record<string, string> = {
+  model_contract: "O modelo respondeu fora do formato esperado. Tente analisar de novo.",
+  provider_unavailable: "O provedor do modelo está indisponível ou no limite de uso agora. Tente de novo em alguns minutos.",
+  budget_unavailable: "O orçamento da demonstração não permite outra análise agora.",
+  retrieval_refused: "A base de conhecimento não trouxe fontes seguras para este ticket.",
+  execution_limit: "A análise passou do limite de tempo ou de tokens.",
+  timeout: "A análise demorou demais. Tente de novo.",
+  dependency_failure: "Um serviço interno não respondeu. Tente de novo.",
+  authorization_expired: "A autorização da análise expirou. Inicie de novo.",
+  authorization_failure: "Sem permissão para concluir a análise.",
+  invalid_input: "A análise não pôde ser concluída com os dados deste ticket.",
+};
+
+export function describeTaskError(code: string): string {
+  return `Falha na análise: ${TASK_ERRORS[code] ?? "erro interno do serviço."} (código: ${code})`;
+}
+
 /** One row per real model call of the run. Every number comes from the provider receipt, none is computed here. */
 interface ModelCall {
   step?: number;
@@ -163,7 +182,7 @@ function ModelCalls({ steps }: { steps: ModelCall[] }) {
   return (
     <>
       <h3 className="sub">Chamadas ao modelo</h3>
-      <table className="calls">
+      <table className="table">
         <thead>
           <tr><th scope="col">Agente</th><th scope="col">Modelo</th><th scope="col">Tokens (entrada / saída)</th><th scope="col">Latência</th><th scope="col">Custo estimado</th></tr>
         </thead>

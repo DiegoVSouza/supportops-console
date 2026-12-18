@@ -1,4 +1,4 @@
-import { StatusSeal, WakeNotice, useElapsed, type GlyphKind } from "colagem-ui";
+import { StatusSeal, WakeNotice, useElapsed, type GlyphKind } from "../ui";
 
 const GLYPH: Record<string, GlyphKind> = {
   open: "none", queued: "none", running: "partial", needs_approval: "partial", pending: "partial",

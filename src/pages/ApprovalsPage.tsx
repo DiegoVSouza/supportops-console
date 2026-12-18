@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Button, DataTable, EmptyState, Toast } from "colagem-ui";
+import { Button, DataTable, EmptyState, Toast } from "../ui";
 import { describeError, formatCents, type Api, type Approval } from "../api/client";
 import { ErrorNote, Loading } from "../components/Feedback";
 import { PageTitle } from "../components/Layout";
