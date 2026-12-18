@@ -1,0 +1,9 @@
+2026-12-18 live run on supportops-lab-web as agent-a (owner signed in; session driven by Playwright over CDP)
+Example "Não consigo entrar": succeeded, stop=approved, 4 model calls, 3 citations, answer shown
+  (before P05 a9fff30: failed execution_limit; cause: responder input bound)
+Example "Cobrança em duplicidade": needs_approval, 4 calls, 3 citations, refund pending
+Example "Tentativa de ataque": succeeded, blocked=true, 0 model calls ("Request blocked by safety policy.")
+Own ticket: POST /v1/tickets 201; analysis succeeded, 4 calls, 3 citations, cited answer
+  POST /v1/tickets/:id/refund-approvals 202 (1500 cents); POST /v1/tickets/:id/feedback 201 (rating 5)
+Approvals page as agent-a: "Seu perfil não permite decidir aprovações." (expected)
+No browser console errors.
